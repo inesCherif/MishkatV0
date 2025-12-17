@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    <!-- Search Header -->
+    <div class="text-center space-y-4 py-8">
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white font-serif">
+            Search the Sunnah
+        </h1>
+        <p class="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            Fast, offline access to thousands of Hadiths from the major collections.
+        </p>
+    </div>
+
+    <!-- Search Bar & Filters -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 max-w-4xl mx-auto border border-gray-100 dark:border-gray-700">
+        <form id="search-form" class="space-y-4">
+            <div class="relative">
+                <input type="text" id="search-input" 
+                    class="w-full px-6 py-4 text-lg rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-4 focus:ring-primary-100 dark:focus:ring-primary-900 focus:border-primary-500 transition-all placeholder-gray-400 dark:placeholder-gray-500 text-right"
+                    placeholder="...ابحث في الحديث الشريف"
+                    dir="rtl"
+                    required>
+                <div class="absolute left-4 top-1/2 transform -translate-y-1/2">
+                    <button type="submit" class="p-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-4 justify-center sm:justify-between items-center text-sm">
+                <div class="flex gap-4">
+                    <select id="collection-filter" class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-primary-500">
+                        <option value="">All Collections</option>
+                        <option value="bukhari">Sahih al-Bukhari</option>
+                        <option value="muslim">Sahih Muslim</option>
+                        <option value="abudawud">Sunan Abi Dawud</option>
+                        <option value="tirmidhi">Jami` at-Tirmidhi</option>
+                        <option value="nasai">Sunan an-Nasa'i</option>
+                        <option value="ibnmajah">Sunan Ibn Majah</option>
+                        <option value="malik">Muwatta Malik</option>
+                        <option value="riyadussalihin">Riyad as-Salihin</option>
+                    </select>
+                    
+                    <select id="mode-filter" class="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 focus:ring-2 focus:ring-primary-500">
+                        <option value="AND">Match All Words (AND)</option>
+                        <option value="OR">Match Any Word (OR)</option>
+                    </select>
+                </div>
+                
+                <button type="button" id="advanced-toggle" class="text-primary-600 hover:text-primary-700 dark:text-primary-400 font-medium flex items-center gap-1">
+                    <span>Advanced Options</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Collapsible Advanced Filters -->
+            <div id="advanced-filters" class="hidden pt-4 border-t border-gray-100 dark:border-gray-700">
+                <div class="flex gap-6">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                        <span class="text-gray-600 dark:text-gray-400">Exact Match</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500">
+                        <span class="text-gray-600 dark:text-gray-400">Show Related</span>
+                    </label>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-container" class="space-y-6 max-w-4xl mx-auto">
+        <!-- Results will be injected here -->
+        <div id="initial-state" class="text-center py-12 text-gray-400">
+            <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+            </svg>
+            <p>Enter a search term to begin exploring the Hadith collection.</p>
+        </div>
+        
+        <div id="loading-state" class="hidden text-center py-12">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
+            <p class="mt-4 text-gray-500">Searching...</p>
+        </div>
+        
+        <div id="no-results" class="hidden text-center py-12 text-gray-500">
+            <p class="text-xl">No hadiths found matching your query.</p>
+            <p class="text-sm mt-2">Try using fewer keywords or the "OR" mode.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Result Card Template -->
+<template id="result-card-template">
+    <div class="hadith-card bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div class="p-6 space-y-4">
+            <div class="flex justify-between items-start border-b border-gray-100 dark:border-gray-700 pb-4">
+                <div>
+                    <span class="collection-badge inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900 dark:text-primary-200">
+                        Collection
+                    </span>
+                    <h3 class="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">
+                        Hadith #<span class="hadith-number">123</span>
+                    </h3>
+                </div>
+                <div class="flex gap-2">
+                    <button class="text-gray-400 hover:text-primary-600 transition-colors" title="Copy Link">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="space-y-4">
+                <p class="arabic-text text-right font-serif text-2xl leading-loose text-gray-900 dark:text-gray-100" dir="rtl">
+                    <!-- Arabic Text -->
+                </p>
+                <p class="english-text text-gray-600 dark:text-gray-300 leading-relaxed text-sm">
+                    <!-- English Text -->
+                </p>
+            </div>
+            
+            <div class="pt-4 flex justify-end gap-3">
+                <button class="px-4 py-2 text-sm font-medium text-primary-600 hover:bg-primary-50 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                    Show Related
+                </button>
+                <button class="px-4 py-2 text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 rounded-lg transition-colors shadow-sm">
+                    Read Full
+                </button>
+            </div>
+        </div>
+    </div>
+</template>
+{% endblock %}

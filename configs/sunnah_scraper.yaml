@@ -1,0 +1,16 @@
+collections:
+  - bukhari
+  - muslim
+  - nasai
+  - abudawud
+  - tirmidhi
+  - ibnmajah
+  - malik
+  - riyadussalihin
+
+scraper:
+  base_url: "https://sunnah.com"
+  threads: 5
+  timeout: 10
+  retries: 3
+  output_dir: "data/raw"
